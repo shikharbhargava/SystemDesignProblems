@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920" role="img" aria-labelledby="title description">
+  <title id="title">Edge deployment health monitoring architecture</title>
+  <desc id="description">SNMP and application telemetry are collected at each edge cluster, buffered locally, and sent outbound over mutual TLS to centralized ingest and a time-series store. Existing database and file sync stay on a separate path.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172033; }
+      .title { font-size: 27px; font-weight: 700; }
+      .lane-title { font-size: 18px; font-weight: 700; }
+      .box-title { font-size: 15px; font-weight: 700; }
+      .body { font-size: 13px; }
+      .small { font-size: 12px; fill: #475569; }
+      .lane { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .node { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; rx: 10; }
+      .blue { fill: #eff6ff; stroke: #3b82f6; }
+      .green { fill: #ecfdf5; stroke: #10b981; }
+      .purple { fill: #f5f3ff; stroke: #8b5cf6; }
+      .gold { fill: #fffbeb; stroke: #d97706; }
+      .flow { fill: none; stroke: #475569; stroke-width: 2; marker-end: url(#arrow); }
+      .secure-flow { fill: none; stroke: #2563eb; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+      .dash { stroke-dasharray: 7 6; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="920" fill="#ffffff"/>
+  <text x="40" y="45" class="title">Edge Deployment Health Monitoring</text>
+  <text x="40" y="72" class="small">Collect locally, buffer through outages, and aggregate centrally; keep camera payloads and existing file sync out of the metrics path.</text>
+
+  <rect x="30" y="100" width="300" height="560" class="lane"/>
+  <text x="52" y="134" class="lane-title">Edge computes / devices</text>
+  <rect x="58" y="166" width="245" height="100" class="node blue"/>
+  <text x="78" y="194" class="box-title">Edge application</text>
+  <text x="78" y="219" class="body">Camera / processing / analytics</text>
+  <text x="78" y="242" class="small">Metrics, heartbeat, health checks</text>
+
+  <rect x="58" y="306" width="245" height="112" class="node"/>
+  <text x="78" y="335" class="box-title">SNMP-managed devices</text>
+  <text x="78" y="360" class="body">Compute, network, sensors, etc.</text>
+  <text x="78" y="385" class="small">Poll through existing SNMP manager</text>
+
+  <rect x="58" y="460" width="245" height="128" class="node gold"/>
+  <text x="78" y="489" class="box-title">Keep payloads separate</text>
+  <text x="78" y="514" class="body">No raw video/images in telemetry</text>
+  <text x="78" y="538" class="small">Use bounded labels; avoid per-frame IDs</text>
+  <text x="78" y="560" class="small">Events/logs need a separate policy</text>
+
+  <rect x="360" y="100" width="510" height="560" class="lane"/>
+  <text x="382" y="134" class="lane-title">Per-site cluster (local operations)</text>
+  <rect x="390" y="164" width="215" height="88" class="node purple"/>
+  <text x="409" y="192" class="box-title">Existing SNMP manager</text>
+  <text x="409" y="216" class="small">Polls devices; exports metrics</text>
+
+  <rect x="634" y="164" width="205" height="88" class="node blue"/>
+  <text x="651" y="192" class="box-title">Cluster services</text>
+  <text x="651" y="216" class="small">DB / backend / frontend health</text>
+
+  <rect x="485" y="300" width="310" height="105" class="node blue"/>
+  <text x="511" y="330" class="box-title">Telemetry gateway / collector</text>
+  <text x="511" y="355" class="body">Receive → identify → validate → batch</text>
+  <text x="511" y="380" class="small">Application metrics + SNMP + services</text>
+
+  <rect x="390" y="455" width="205" height="94" class="node green"/>
+  <text x="410" y="484" class="box-title">Local disk buffer</text>
+  <text x="410" y="508" class="small">Bounded queue; retry after outage</text>
+  <text x="410" y="529" class="small">Alert before capacity is exhausted</text>
+
+  <rect x="634" y="455" width="205" height="94" class="node green"/>
+  <text x="652" y="484" class="box-title">Local operations</text>
+  <text x="652" y="508" class="small">Dashboard + critical alerts</text>
+  <text x="652" y="529" class="small">Continues while WAN is down</text>
+
+  <rect x="390" y="579" width="449" height="54" class="node gold"/>
+  <text x="409" y="602" class="body" font-weight="700">Existing cluster DB / files</text>
+  <text x="409" y="622" class="small">Separate controlled sync path; not the telemetry transport</text>
+
+  <rect x="900" y="100" width="470" height="560" class="lane"/>
+  <text x="922" y="134" class="lane-title">Central server / fleet operations</text>
+  <rect x="940" y="180" width="195" height="105" class="node blue"/>
+  <text x="960" y="210" class="box-title">Ingest / API</text>
+  <text x="960" y="235" class="small">mTLS, validate, enrich</text>
+  <text x="960" y="257" class="small">Acknowledge accepted batches</text>
+
+  <rect x="1160" y="180" width="180" height="105" class="node purple"/>
+  <text x="1180" y="210" class="box-title">Durable queue</text>
+  <text x="1180" y="235" class="small">Decouple ingest/storage</text>
+  <text x="1180" y="257" class="small">Retry-safe processing</text>
+
+  <rect x="940" y="340" width="195" height="110" class="node green"/>
+  <text x="958" y="370" class="box-title">Telemetry store</text>
+  <text x="958" y="395" class="small">Time-series optimized</text>
+  <text x="958" y="417" class="small">Separate from app DB</text>
+  <text x="958" y="438" class="small">Retention by policy</text>
+
+  <rect x="1160" y="340" width="180" height="110" class="node"/>
+  <text x="1178" y="370" class="box-title">Inventory / config</text>
+  <text x="1178" y="395" class="small">Site &amp; device identity</text>
+  <text x="1178" y="417" class="small">Expected services</text>
+  <text x="1178" y="438" class="small">Authenticated policies</text>
+
+  <rect x="940" y="495" width="400" height="112" class="node blue"/>
+  <text x="962" y="526" class="box-title">Fleet dashboard + central alerting</text>
+  <text x="962" y="552" class="body">Freshness, site status, trends, deployments, sync lag</text>
+  <text x="962" y="577" class="small">Missing data is stale/unknown, never assumed healthy</text>
+
+  <path d="M303 216 H350 V350 H485" class="secure-flow"/>
+  <text x="329" y="202" class="small">OTLP / metrics</text>
+  <path d="M303 360 H350 V208 H390" class="flow"/>
+  <path d="M605 208 H634" class="flow"/>
+  <path d="M500 252 V300" class="flow"/>
+  <path d="M736 252 V275 H780 V300" class="flow"/>
+  <path d="M640 405 V430 H492 V455" class="flow"/>
+  <path d="M640 405 V430 H736 V455" class="flow"/>
+  <path d="M595 502 H900 V232 H940" class="secure-flow"/>
+  <text x="733" y="486" class="small">Outbound mTLS; buffered/retried</text>
+  <path d="M1135 232 H1160" class="flow"/>
+  <path d="M1250 285 V340" class="flow"/>
+  <path d="M1160 380 H1148 V300 H1080 V285" class="flow dash"/>
+  <path d="M1038 285 V340" class="flow"/>
+  <path d="M1038 450 V495" class="flow"/>
+  <path d="M1250 450 V478 H1280 V495" class="flow"/>
+
+  <rect x="900" y="690" width="470" height="74" class="node gold"/>
+  <text x="922" y="720" class="box-title">Separate DB / file synchronization</text>
+  <text x="922" y="744" class="small">Cluster DB and files sync to central DB/object store on their own path</text>
+  <path d="M839 606 H880 V727 H900" class="flow dash"/>
+  <text x="30" y="825" class="small">Recommended boundary: edge clusters initiate secure outbound telemetry delivery; central services do not poll into edge networks.</text>
+</svg>
